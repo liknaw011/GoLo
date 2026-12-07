@@ -3,14 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>አሽከርካሪ</title>
+    <title>GoLo - ሹፌር</title>
+    <link rel="manifest" href="manifest-driver.json">
+    <meta name="theme-color" content="#064e3b">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-        body { display: flex; flex-direction: column; height: 100vh; background: #f8fafc; }
+        body { display: flex; flex-direction: column; min-height: 100vh; background: #f8fafc; }
 
         header {
-            background: #0f172a;
+            background: #064e3b;
             color: white;
             padding: 14px 16px;
             display: flex;
@@ -20,176 +22,189 @@
             font-weight: bold;
         }
 
-        .status-badge {
+        header a {
+            color: #a7f3d0;
             font-size: 12px;
-            padding: 5px 10px;
-            border-radius: 20px;
-            background: #16a34a;
-            color: white;
+            text-decoration: none;
+            background: rgba(255,255,255,0.12);
+            padding: 5px 9px;
+            border-radius: 6px;
         }
 
-        #map { flex: 1; width: 100%; z-index: 1; }
+        #driverMap { height: 50vh; min-height: 270px; width: 100%; z-index: 1; }
 
         .panel {
             background: white;
-            padding: 16px;
+            padding: 16px 18px;
             border-top-left-radius: 20px;
             border-top-right-radius: 20px;
-            box-shadow: 0 -4px 15px rgba(0,0,0,0.12);
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.15);
             z-index: 2;
+            flex: 1;
         }
 
-        .earnings-bar {
-            display: flex;
-            justify-content: space-between;
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            padding: 10px 12px;
-            border-radius: 10px;
-            margin-bottom: 12px;
-            font-size: 14px;
-            font-weight: bold;
-            color: #1e3a8a;
-        }
-
-        .request-card {
-            background: #f1f5f9;
+        .status-card {
+            background: #ecfdf5;
+            color: #065f46;
             padding: 12px;
             border-radius: 10px;
-            margin-bottom: 12px;
             font-size: 14px;
-            color: #1e293b;
+            font-weight: 600;
+            margin-bottom: 12px;
+            border: 1px solid #a7f3d0;
         }
 
-        .request-row {
+        .trip-details {
             display: flex;
             justify-content: space-between;
-            margin-top: 6px;
+            background: #f1f5f9;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 15px;
             font-weight: bold;
+            color: #0f172a;
         }
 
-        .btn-group { display: flex; gap: 10px; }
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
 
         button {
             flex: 1;
-            padding: 13px;
+            padding: 12px;
             border: none;
             border-radius: 10px;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: bold;
             cursor: pointer;
+            position: relative;
+            z-index: 20;
         }
 
         #acceptBtn { background: #16a34a; color: white; }
-        #rejectBtn { background: #ef4444; color: white; }
-        #completeBtn { background: #2563eb; color: white; display: none; }
-        button:disabled { background: #94a3b8; cursor: not-allowed; }
-    .accept-btn,
-button.accept {
-  position: relative;
-  z-index: 10;
-  margin-bottom: 12px;
-}
-      liknaw, [6/12/2026 6:09 ጡዋት]
-.golo-footer {
-  background: #0f172a;
-  color: #e2e8f0;
-  padding: 16px 14px 36px 14px; /* ከታች ያለው 36px በተኖች እንዳይሸፈኑ ይረዳል */
-  text-align: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  font-family: system-ui, -apple-system, sans-serif;
-  position: relative;
-  z-index: 5;
-}
+        #acceptBtn:disabled { background: #94a3b8; cursor: not-allowed; }
 
-.footer-content {
-  max-width: 480px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+        #completeBtn { background: #2563eb; color: white; }
+        #completeBtn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
 
-.footer-brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
+        #rejectBtn { background: #ef4444; color: white; flex: 0.5; }
+        #rejectBtn:disabled { background: #fecaca; color: #991b1b; cursor: not-allowed; }
 
-.brand-logo {
-  font-size: 16px;
-  font-weight: 700;
-  color: #f8fafc;
-  letter-spacing: 0.3px;
-}
+        .golo-footer {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 16px 14px 36px 14px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: system-ui, -apple-system, sans-serif;
+            position: relative;
+            z-index: 5;
+        }
 
-.brand-tagline {
-  font-size: 12px;
-  color: #94a3b8;
-}
+        .footer-content {
+            max-width: 480px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
 
-.footer-links {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  margin-top: 2px;
-}
+        .footer-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
 
-.footer-links a {
-  color: #38bdf8;
-  text-decoration: none;
-  font-weight: 500;
-}
+        .brand-logo {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f8fafc;
+            letter-spacing: 0.3px;
+        }
 
-.footer-links a:hover {
-  text-decoration: underline;
-}
+        .brand-tagline {
+            font-size: 12px;
+            color: #94a3b8;
+        }
 
-.footer-links span {
-  color: #475569;
-}
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            margin-top: 2px;
+        }
 
-.footer-bottom {
-  font-size: 11px;
-  color: #64748b;
-  margin-top: 4px;
-}  
+        .footer-links a {
+            color: #38bdf8;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-links span {
+            color: #475569;
+        }
+
+        .footer-bottom {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 4px;
+        }
     </style>
-<link rel="manifest" href="manifest-driver.json">
 </head>
 <body>
 
     <header>
-        <span>🚕 GoLo የአሽከርካሪ ገጽ</span>
-        <span class="status-badge" id="onlineStatus">● ቀጥታ (Live)</span>
+        <span>🚖 GoLo ትራንስፖርት (ሹፌር)</span>
+        <a href="index.html">ተሳፋሪ ገጽ →</a>
     </header>
 
-    <div id="map"></div>
+    <div id="driverMap"></div>
 
     <div class="panel">
-        <div class="earnings-bar">
-            <span>የዛሬ ጉዞዎች: <span id="tripCount">0</span></span>
-            <span>ጠቅላላ ገቢ: <span id="totalEarnings">0</span> ብር</span>
+        <div class="status-card" id="driverStatus">📡 አዲስ የተሳፋሪ ጥሪ በመጠባበቅ ላይ...</div>
+
+        <div class="trip-details">
+            <span>ርቀት: <span id="dDistance">0.0</span> ኪ.ሜ</span>
+            <span>ዋጋ: <span id="dPrice">0</span> ብር</span>
         </div>
 
-        <div class="request-card" id="requestBox">
-            <div id="reqStatus">⏳ አዲስ የጉዞ ጥሪ በመጠባበቅ ላይ...</div>
-            <div class="request-row" id="reqDetails" style="display:none;">
-                <span>ርቀት: <span id="reqDist">0.0</span> ኪ.ሜ</span>
-                <span>ዋጋ: <span id="reqPrice">0</span> ብር</span>
+        <div class="btn-group">
+            <button id="rejectBtn" type="button" onclick="rejectRide()" disabled>ሰርዝ</button>
+            <button id="acceptBtn" type="button" onclick="acceptRide()" disabled>ጥሪ ተቀበል</button>
+            <button id="completeBtn" type="button" onclick="completeRide()" disabled>ጉዞ ጨርስ</button>
+        </div>
+    </div>
+
+    <footer class="golo-footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <span class="brand-logo">🚖 GoLo</span>
+                <span class="brand-tagline">ፈጣን እና አስተማማኝ የትራንስፖርት አገልግሎት</span>
+            </div>
+
+            <div class="footer-links">
+                <a href="index.html">ተሳፋሪ ገጽ</a>
+                <span>•</span>
+                <a href="driver.html">አሽከርካሪ ገጽ</a>
+                <span>•</span>
+                <a href="tel:+251985956442">እገዛ / ጥሪ</a>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© 2026 GoLo Transport. መብቱ በህግ የተጠበቀ ነው።</span>
             </div>
         </div>
-
-        <div class="btn-group" id="actionButtons">
-            <button id="rejectBtn" onclick="rejectRide()" disabled>ሰርዝ</button>
-            <button id="acceptBtn" onclick="acceptRide()" disabled>ተቀበል</button>
-        </div>
-
-        <button id="completeBtn" onclick="completeRide()" style="width:100%; margin-top:8px;">✓ ጉዞውን አጠናቅቅ</button>
-    </div>
+    </footer>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -210,193 +225,237 @@ button.accept {
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        const map = L.map('map').setView([9.0192, 38.7525], 13);
+        const driverMap = L.map('driverMap').setView([9.0192, 38.7525], 13);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap'
-        }).addTo(map);
+        }).addTo(driverMap);
 
-        map.locate({ setView: true, maxZoom: 15 });
+        driverMap.locate({ setView: true, maxZoom: 15 });
 
-        let currentTrip = null;
-        let isBusyWithTrip = false;
         let pickupMarker = null;
         let dropoffMarker = null;
         let driverMarker = null;
         let routeLine = null;
-        let geoWatchId = null;
-        let totalEarnings = 0;
-        let tripCount = 0;
+        let routeOutlineLine = null;
+        let currentRideId = null;
+        let currentRideData = null;
+        let gpsWatchId = null;
 
-        db.ref('rides').on('child_added', (snapshot) => {
-            if (isBusyWithTrip) return;
-            const ride = snapshot.val();
-            if (!ride || ride.status !== 'pending') return;
-            showIncomingRequest(ride);
-        });
-
-        db.ref('rides').on('child_changed', (snapshot) => {
-            if (isBusyWithTrip) return;
-            const ride = snapshot.val();
-            if (!ride || ride.status !== 'pending') return;
-            if (!currentTrip || currentTrip.id !== ride.id) {
-                showIncomingRequest(ride);
+        function normalizeCoords(rawCoords) {
+            if (!rawCoords) return null;
+            if (Array.isArray(rawCoords) && rawCoords.length >= 2) {
+                return [Number(rawCoords[0]), Number(rawCoords[1])];
             }
-        });
-
-        function showIncomingRequest(trip) {
-            currentTrip = trip;
-            document.getElementById('reqStatus').innerText = "🔔 አዲስ የጉዞ ጥሪ ደርሷል!";
-            document.getElementById('reqDist').innerText = trip.distance;
-            document.getElementById('reqPrice').innerText = trip.price;
-            document.getElementById('reqDetails').style.display = "flex";
-            document.getElementById('acceptBtn').disabled = false;
-            document.getElementById('rejectBtn').disabled = false;
-
-            clearMapLayers();
-            pickupMarker = L.marker(trip.pickup).addTo(map).bindPopup("መነሻ").openPopup();
-            dropoffMarker = L.marker(trip.dropoff).addTo(map).bindPopup("መድረሻ");
-            routeLine = L.polyline([trip.pickup, trip.dropoff], { color: '#16a34a', weight: 4 }).addTo(map);
-            map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
+            if (typeof rawCoords === 'object') {
+                if ('lat' in rawCoords && 'lng' in rawCoords) {
+                    return [Number(rawCoords.lat), Number(rawCoords.lng)];
+                }
+                if ('0' in rawCoords && '1' in rawCoords) {
+                    return [Number(rawCoords['0']), Number(rawCoords['1'])];
+                }
+            }
+            return null;
         }
 
-        function acceptRide() {
-            if (!currentTrip) return;
-            isBusyWithTrip = true;
-            const tripId = currentTrip.id;
-
-            db.ref('rides/' + tripId).update({ status: 'accepted' }).then(() => {
-                document.getElementById('reqStatus').innerText = "🚗 ጥሪውን ተቀብለዋል — Live ቦታ እየተላከ ነው...";
-                document.getElementById('actionButtons').style.display = "none";
-                document.getElementById('completeBtn').style.display = "block";
-                startLiveLocationSharing(tripId);
-            });
+        function clearDriverRoute() {
+            if (routeLine) {
+                driverMap.removeLayer(routeLine);
+                routeLine = null;
+            }
+            if (routeOutlineLine) {
+                driverMap.removeLayer(routeOutlineLine);
+                routeOutlineLine = null;
+            }
         }
 
-        function startLiveLocationSharing(tripId) {
-            stopLiveLocationSharing();
+        async function drawDriverRoadRoute(pickup, dropoff) {
+            if (!pickup || !dropoff) return;
 
-            if (!navigator.geolocation) {
-                alert("ይህ ብራውዘር GPS / Geolocation አይደግፍም።");
+            const url = `https://router.project-osrm.org/route/v1/driving/${pickup[1]},${pickup[0]};${dropoff[1]},${dropoff[0]}?overview=full&geometries=geojson`;
+            clearDriverRoute();
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.code === "Ok" && data.routes && data.routes.length > 0) {
+                    const route = data.routes[0];
+                    const coords = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+
+                    routeOutlineLine = L.polyline(coords, {
+                        color: "#064e3b",
+                        weight: 8,
+                        opacity: 0.4
+                    }).addTo(driverMap);
+
+                    routeLine = L.polyline(coords, {
+                        color: "#16a34a",
+                        weight: 5,
+                        opacity: 1
+                    }).addTo(driverMap);
+
+                    driverMap.fitBounds(routeLine.getBounds(), { padding: [45, 45] });
+                    return;
+                }
+            } catch (err) {
+                console.error("Driver OSRM error:", err);
+            }
+
+            routeLine = L.polyline([pickup, dropoff], {
+                color: "#16a34a",
+                weight: 4,
+                dashArray: "8, 8"
+            }).addTo(driverMap);
+        }
+
+        function stopGpsTracking() {
+            if (gpsWatchId !== null && navigator.geolocation) {
+                navigator.geolocation.clearWatch(gpsWatchId);
+                gpsWatchId = null;
+            }
+        }
+
+        function updateDriverMarker(lat, lng) {
+            const pos = [Number(lat), Number(lng)];
+            if (Number.isNaN(pos[0]) || Number.isNaN(pos[1])) return;
+
+            if (!driverMarker) {
+                driverMarker = L.circleMarker(pos, {
+                    radius: 10,
+                    color: '#ffffff',
+                    weight: 2,
+                    fillColor: '#16a34a',
+                    fillOpacity: 1
+                }).addTo(driverMap).bindPopup("🚖 የእርስዎ ቦታ");
+            } else {
+                driverMarker.setLatLng(pos);
+            }
+        }
+
+        async function renderRideOnMap(ride) {
+            const p = normalizeCoords(ride.pickup);
+            const d = normalizeCoords(ride.dropoff);
+            if (!p || !d) return;
+
+            if (!pickupMarker) {
+                pickupMarker = L.marker(p).addTo(driverMap).bindPopup("መነሻ ቦታ").openPopup();
+            } else {
+                pickupMarker.setLatLng(p);
+            }
+
+            if (!dropoffMarker) {
+                dropoffMarker = L.marker(d).addTo(driverMap).bindPopup("መድረሻ ቦታ");
+            } else {
+                dropoffMarker.setLatLng(d);
+            }
+
+            await drawDriverRoadRoute(p, d);
+        }
+
+        // የቅርብ ጊዜውን ጥሪ ከ Firebase መከታተል
+        db.ref('rides').limitToLast(1).on('value', async (snapshot) => {
+            const val = snapshot.val();
+            const statusEl = document.getElementById('driverStatus');
+
+            if (!val) {
+                currentRideId = null;
+                currentRideData = null;
+                document.getElementById('dDistance').innerText = "0.0";
+                document.getElementById('dPrice').innerText = "0";
+                document.getElementById('acceptBtn').disabled = true;
+                document.getElementById('completeBtn').disabled = true;
+                document.getElementById('rejectBtn').disabled = true;
+                statusEl.innerText = "📡 አዲስ የተሳፋሪ ጥሪ በመጠባበቅ ላይ...";
                 return;
             }
 
-            geoWatchId = navigator.geolocation.watchPosition(
-                (position) => {
-                    const lat = position.coords.latitude;
-                    const lng = position.coords.longitude;
-                    const coords = [lat, lng];
+            const [rideKey, ride] = Object.entries(val)[0];
+            currentRideId = rideKey;
+            currentRideData = ride;
 
-                    if (!driverMarker) {
-                        driverMarker = L.circleMarker(coords, {
-                            radius: 9,
-                            color: '#ffffff',
-                            weight: 2,
-                            fillColor: '#ea580c',
-                            fillOpacity: 1
-                        }).addTo(map).bindPopup("የእርስዎ ቦታ (Live)").openPopup();
-                    } else {
-                        driverMarker.setLatLng(coords);
-                    }
+            document.getElementById('dDistance').innerText = ride.distance || "0.0";
+            document.getElementById('dPrice').innerText = ride.price || "0";
 
-                    if (isBusyWithTrip && currentTrip && currentTrip.id === tripId) {
-                        db.ref('rides/' + tripId).update({
-                            driverLocation: coords,
-                            locationUpdatedAt: Date.now()
-                        }).catch((err) => {
-                            document.getElementById('reqStatus').innerText = "⚠️ ዳታቤዝ ስህተት: " + err.message;
-                        });
-                    }
+            await renderRideOnMap(ride);
+
+            if (ride.status === "pending") {
+                statusEl.innerText = "🔔 አዲስ የተሳፋሪ ጥሪ ደርሷል! መቀበል ወይም መሰረዝ ይችላሉ።";
+                document.getElementById('acceptBtn').disabled = false;
+                document.getElementById('rejectBtn').disabled = false;
+                document.getElementById('completeBtn').disabled = true;
+            } else if (ride.status === "accepted") {
+                statusEl.innerText = "🚗 ጥሪውን ተቀብለዋል! ቦታዎን ወደ ተሳፋሪው እየላኩ ነው...";
+                document.getElementById('acceptBtn').disabled = true;
+                document.getElementById('rejectBtn').disabled = false;
+                document.getElementById('completeBtn').disabled = false;
+            } else if (ride.status === "completed") {
+                stopGpsTracking();
+                statusEl.innerText = "✅ ጉዞው ተጠናቋል! አዲስ ጥሪ ይጠብቁ።";
+                document.getElementById('acceptBtn').disabled = true;
+                document.getElementById('completeBtn').disabled = true;
+                document.getElementById('rejectBtn').disabled = true;
+            } else if (ride.status === "rejected") {
+                stopGpsTracking();
+                statusEl.innerText = "❌ ጥሪው ተሰርዟል።";
+                document.getElementById('acceptBtn').disabled = true;
+                document.getElementById('completeBtn').disabled = true;
+                document.getElementById('rejectBtn').disabled = true;
+            }
+        });
+
+        function startLiveLocationSharing(rideId) {
+            if (!navigator.geolocation) {
+                alert("ስልክዎ GPS አይደግፍም።");
+                return;
+            }
+            stopGpsTracking();
+
+            gpsWatchId = navigator.geolocation.watchPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    updateDriverMarker(lat, lng);
+                    db.ref(`rides/${rideId}/driverLocation`).set({
+                        lat: lat,
+                        lng: lng,
+                        updatedAt: Date.now()
+                    });
                 },
                 (err) => {
-                    document.getElementById('reqStatus').innerText = "⚠️ የGPS ፈቃድ ያረጋግጡ: " + err.message;
+                    console.error("GPS error:", err);
                 },
-                {
-                    enableHighAccuracy: true,
-                    maximumAge: 2000,
-                    timeout: 10000
-                }
+                { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
             );
         }
 
-        function stopLiveLocationSharing() {
-            if (geoWatchId !== null && navigator.geolocation) {
-                navigator.geolocation.clearWatch(geoWatchId);
-                geoWatchId = null;
-            }
-        }
-
-        function rejectRide() {
-            if (!currentTrip) return;
-            const tripId = currentTrip.id;
-            stopLiveLocationSharing();
-
-            db.ref('rides/' + tripId).update({ status: 'rejected' }).then(() => {
-                currentTrip = null;
-                isBusyWithTrip = false;
-                clearMapLayers();
-                resetRequestUI("✕ ጥሪው ተሰርዟል። አዲስ ጥሪ በመጠባበቅ ላይ...");
+        function acceptRide() {
+            if (!currentRideId) return;
+            db.ref(`rides/${currentRideId}`).update({
+                status: "accepted",
+                acceptedAt: Date.now()
+            }).then(() => {
+                startLiveLocationSharing(currentRideId);
             });
         }
 
         function completeRide() {
-            if (!currentTrip) return;
-            const tripId = currentTrip.id;
-            const earned = Number(currentTrip.price) || 0;
-            stopLiveLocationSharing();
-
-            db.ref('rides/' + tripId).update({ status: 'completed' }).then(() => {
-                totalEarnings += earned;
-                tripCount += 1;
-                document.getElementById('totalEarnings').innerText = totalEarnings;
-                document.getElementById('tripCount').innerText = tripCount;
-
-                currentTrip = null;
-                isBusyWithTrip = false;
-                clearMapLayers();
-                document.getElementById('completeBtn').style.display = "none";
-                document.getElementById('actionButtons').style.display = "flex";
-                resetRequestUI("✅ ጉዞ ተጠናቋል! ገቢ ተመዝግቧል። አዲስ ጥሪ በመጠባበቅ ላይ...");
+            if (!currentRideId) return;
+            stopGpsTracking();
+            db.ref(`rides/${currentRideId}`).update({
+                status: "completed",
+                completedAt: Date.now()
             });
         }
 
-        function resetRequestUI(message) {
-            document.getElementById('reqStatus').innerText = message;
-            document.getElementById('reqDetails').style.display = "none";
-            document.getElementById('acceptBtn').disabled = true;
-            document.getElementById('rejectBtn').disabled = true;
-        }
-
-        function clearMapLayers() {
-            if (pickupMarker) map.removeLayer(pickupMarker);
-            if (dropoffMarker) map.removeLayer(dropoffMarker);
-            if (driverMarker) {
-                map.removeLayer(driverMarker);
-                driverMarker = null;
-            }
-            if (routeLine) map.removeLayer(routeLine);
+        function rejectRide() {
+            if (!currentRideId) return;
+            stopGpsTracking();
+            db.ref(`rides/${currentRideId}`).update({
+                status: "rejected",
+                rejectedAt: Date.now()
+            });
         }
     </script>
-<footer class="golo-footer">
-  <div class="footer-content">
-    <div class="footer-brand">
-      <span class="brand-logo">🚖 GoLo</span>
-      <span class="brand-tagline">ፈጣን እና አስተማማኝ የትራንስፖርት አገልግሎት</span>
-    </div>
-
-    <div class="footer-links">
-      <a href="index.html">ተሳፋሪ ገጽ</a>
-      <span>•</span>
-      <a href="driver.html">አሽከርካሪ ገጽ</a>
-      <span>•</span>
-      <a href="tel:+251985956442">እገዛ / ጥሪ</a>
-    </div>
-
-    <div class="footer-bottom">
-      <span>© 2026 GoLo Transport. መብቱ በህግ የተጠበቀ ነው።</span>
-        <marquee>re;ipegfidf[sits=gdfogki;pyilktokhlgk;fkghityigkdf;lkfhfdf</marquee>
-    </div>
-  </div>
-</footer>
 </body>
 </html>
