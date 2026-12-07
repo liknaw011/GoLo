@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GoLo - ተሳፋሪ</title>
-<link rel="manifest" href="manifest-passenger.json">
+    <link rel="manifest" href="manifest-passenger.json">
+    <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-        body { display: flex; flex-direction: column; height: 100vh; background: #f8fafc; }
+        body { display: flex; flex-direction: column; min-height: 100vh; background: #f8fafc; }
 
         header {
             background: #1e293b;
@@ -30,7 +31,7 @@
             border-radius: 6px;
         }
 
-        #map { flex: 1; width: 100%; z-index: 1; }
+        #map { height: 52vh; min-height: 280px; width: 100%; z-index: 1; }
 
         .panel {
             background: white;
@@ -39,6 +40,7 @@
             border-top-right-radius: 20px;
             box-shadow: 0 -4px 15px rgba(0,0,0,0.15);
             z-index: 2;
+            flex: 1;
         }
 
         .status {
@@ -72,77 +74,77 @@
             font-weight: bold;
             cursor: pointer;
         }
-         bookBtn {padding-bottom: 24px; }
-        #bookBtn { background: #16a34a; color: white; }
+
+        #bookBtn { background: #16a34a; color: white; padding-bottom: 14px; position: relative; z-index: 20; }
         #bookBtn:disabled { background: #94a3b8; cursor: not-allowed; }
         #resetBtn { background: #ef4444; color: white; flex: 0.4; }
-   liknaw, [6/12/2026 6:09 ጡዋት]
-.golo-footer {
-  background: #0f172a;
-  color: #e2e8f0;
-  padding: 16px 14px 36px 14px; /* ከታች ያለው 36px በተኖች እንዳይሸፈኑ ይረዳል */
-  text-align: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  font-family: system-ui, -apple-system, sans-serif;
-  position: relative;
-  z-index: 5;
-}
 
-.footer-content {
-  max-width: 480px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+        .golo-footer {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 16px 14px 36px 14px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: system-ui, -apple-system, sans-serif;
+            position: relative;
+            z-index: 5;
+        }
 
-.footer-brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
+        .footer-content {
+            max-width: 480px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
 
-.brand-logo {
-  font-size: 16px;
-  font-weight: 700;
-  color: #f8fafc;
-  letter-spacing: 0.3px;
-}
+        .footer-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
 
-.brand-tagline {
-  font-size: 12px;
-  color: #94a3b8;
-}
+        .brand-logo {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f8fafc;
+            letter-spacing: 0.3px;
+        }
 
-.footer-links {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  margin-top: 2px;
-}
+        .brand-tagline {
+            font-size: 12px;
+            color: #94a3b8;
+        }
 
-.footer-links a {
-  color: #38bdf8;
-  text-decoration: none;
-  font-weight: 500;
-}
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            margin-top: 2px;
+        }
 
-.footer-links a:hover {
-  text-decoration: underline;
-}
+        .footer-links a {
+            color: #38bdf8;
+            text-decoration: none;
+            font-weight: 500;
+        }
 
-.footer-links span {
-  color: #475569;
-}
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
 
-.footer-bottom {
-  font-size: 11px;
-  color: #64748b;
-  margin-top: 4px;
-}
+        .footer-links span {
+            color: #475569;
+        }
+
+        .footer-bottom {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 4px;
+        }
     </style>
 </head>
 <body>
@@ -163,10 +165,31 @@
         </div>
 
         <div class="btn-group">
-            <button id="resetBtn" onclick="resetMap()">አጽዳ</button>
-            <button id="bookBtn" onclick="bookRide()" disabled>መኪና ጥራ</button>
+            <button id="resetBtn" type="button" onclick="resetMap()">አጽዳ</button>
+            <button id="bookBtn" type="button" onclick="bookRide()" disabled>መኪና ጥራ</button>
         </div>
     </div>
+
+    <footer class="golo-footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <span class="brand-logo">🚖 GoLo</span>
+                <span class="brand-tagline">ፈጣን እና አስተማማኝ የትራንስፖርት አገልግሎት</span>
+            </div>
+
+            <div class="footer-links">
+                <a href="index.html">ተሳፋሪ ገጽ</a>
+                <span>•</span>
+                <a href="driver.html">አሽከርካሪ ገጽ</a>
+                <span>•</span>
+                <a href="tel:+251985956442">እገዛ / ጥሪ</a>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© 2026 GoLo Transport. መብቱ በህግ የተጠበቀ ነው።</span>
+            </div>
+        </div>
+    </footer>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -199,6 +222,7 @@
         let dropoffMarker = null;
         let driverMarker = null;
         let routeLine = null;
+        let routeOutlineLine = null;
         let pickupCoords = null;
         let dropoffCoords = null;
         let activeRideId = null;
@@ -206,6 +230,17 @@
 
         const BASE_FARE = 50;
         const RATE_PER_KM = 25;
+
+        function clearRouteLines() {
+            if (routeLine) {
+                map.removeLayer(routeLine);
+                routeLine = null;
+            }
+            if (routeOutlineLine) {
+                map.removeLayer(routeOutlineLine);
+                routeOutlineLine = null;
+            }
+        }
 
         function normalizeCoords(rawCoords) {
             if (!rawCoords) return null;
@@ -223,65 +258,76 @@
             return null;
         }
 
-async function drawRoadAndFare() {
-  if (!pickupCoords || !dropoffCoords) return;
+        async function drawRoadAndFare() {
+            if (!pickupCoords || !dropoffCoords) return;
 
-  const url = https://router.project-osrm.org/route/v1/driving/${pickupCoords.lng},${pickupCoords.lat};${dropoffCoords.lng},${dropoffCoords.lat}?overview=full&geometries=geojson;
+            const url = `https://router.project-osrm.org/route/v1/driving/${pickupCoords.lng},${pickupCoords.lat};${dropoffCoords.lng},${dropoffCoords.lat}?overview=full&geometries=geojson`;
+            clearRouteLines();
 
-  if (routeLine) {
-    map.removeLayer(routeLine);
-    routeline = null;
-  }
+            let distanceKm = null;
+            let durationMin = null;
 
-L.polyline([pickupCoords, dropoffCoords]...)
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
 
-  try {
-    const res = await fetch(url);
-    const data = await res.json();
+                if (data.code === "Ok" && data.routes && data.routes.length > 0) {
+                    const route = data.routes[0];
+                    const coords = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
 
-    if (data.code === "Ok" && data.routes && data.routes.length > 0) {
-      const route = data.routes[0];
-      const coords = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
-      routeLine = L.polyline(coords, { color: "blue", weight: 4 }).addTo(map);
-      map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
-      distanceKm = (route.distance / 1000).toFixed(2);
-    }
-  } catch (err) {
-    console.error("OSRM error:", err);
-  }
-    
-if (routeLine) {
-  map.removeLayer(routeLine);
-  routeLine = null;
-}
-  // OSRM ካልተመለሰ በቀጥታ ርቀት fallback
-  if (!distanceKm) {
-    routeLine = L.polyline([pickupCoords, dropoffCoords], { color: "blue", weight: 4 }).addTo(map);
-    const distanceMeters = map.distance(pickupCoords, dropoffCoords);
-    distanceKm = (distanceMeters / 1000).toFixed(2);
-  }
+                    routeOutlineLine = L.polyline(coords, {
+                        color: "#1e3a8a",
+                        weight: 8,
+                        opacity: 0.4
+                    }).addTo(map);
 
-  const totalPrice = Math.round(BASE_FARE + (parseFloat(distanceKm) * RATE_PER_KM));
+                    routeLine = L.polyline(coords, {
+                        color: "#3b82f6",
+                        weight: 5,
+                        opacity: 1
+                    }).addTo(map);
 
-  document.getElementById("distance").innerText = distanceKm;
-  document.getElementById("price").innerText = totalPrice;
-  document.getElementById("statusText").innerText = "ጉዞ ዝግጁ ነው! 'መኪና ጥራ' የሚለውን ይጫኑ";
-  document.getElementById("bookBtn").disabled = false;
-}
+                    map.fitBounds(routeLine.getBounds(), { padding: [45, 45] });
+                    distanceKm = (route.distance / 1000).toFixed(2);
+                    durationMin = Math.max(1, Math.round(route.duration / 60));
+                }
+            } catch (err) {
+                console.error("OSRM error:", err);
+            }
 
-map.on("click", function(e) {
-  if (activeRideId) return;
+            if (!distanceKm) {
+                routeLine = L.polyline([pickupCoords, dropoffCoords], {
+                    color: "#3b82f6",
+                    weight: 4,
+                    dashArray: "8, 8"
+                }).addTo(map);
+                const distanceMeters = map.distance(pickupCoords, dropoffCoords);
+                distanceKm = (distanceMeters / 1000).toFixed(2);
+            }
 
-  if (!pickupCoords) {
-    pickupCoords = e.latlng;
-    pickupMarker = L.marker(pickupCoords).addTo(map).bindPopup("መነሻ ቦታ").openPopup();
-    document.getElementById("statusText").innerText = "አሁን መድረሻ ቦታ በካርታው ላይ ይንኩ";
-  } else if (!dropoffCoords) {
-    dropoffCoords = e.latlng;
-    dropoffMarker = L.marker(dropoffCoords).addTo(map).bindPopup("መድረሻ ቦታ").openPopup();
-    drawRoadAndFare();
-  }
-});
+            const totalPrice = Math.round(BASE_FARE + (parseFloat(distanceKm) * RATE_PER_KM));
+
+            document.getElementById("distance").innerText = distanceKm;
+            document.getElementById("price").innerText = totalPrice;
+            document.getElementById("statusText").innerText = durationMin
+                ? `ጉዞ ዝግጁ ነው (${durationMin} ደቂቃ)! 'መኪና ጥራ' የሚለውን ይጫኑ`
+                : "ጉዞ ዝግጁ ነው! 'መኪና ጥራ' የሚለውን ይጫኑ";
+            document.getElementById("bookBtn").disabled = false;
+        }
+
+        map.on("click", function(e) {
+            if (activeRideId) return;
+
+            if (!pickupCoords) {
+                pickupCoords = e.latlng;
+                pickupMarker = L.marker(pickupCoords).addTo(map).bindPopup("መነሻ ቦታ").openPopup();
+                document.getElementById("statusText").innerText = "አሁን መድረሻ ቦታ በካርታው ላይ ይንኩ";
+            } else if (!dropoffCoords) {
+                dropoffCoords = e.latlng;
+                dropoffMarker = L.marker(dropoffCoords).addTo(map).bindPopup("መድረሻ ቦታ").openPopup();
+                drawRoadAndFare();
+            }
+        });
 
         function resetMap() {
             if (rideListenerRef) {
@@ -296,7 +342,7 @@ map.on("click", function(e) {
                 map.removeLayer(driverMarker);
                 driverMarker = null;
             }
-            if (routeLine) map.removeLayer(routeLine);
+            clearRouteLines();
 
             pickupCoords = null;
             dropoffCoords = null;
@@ -381,26 +427,5 @@ map.on("click", function(e) {
             });
         }
     </script>
-    
-<footer class="golo-footer">
-  <div class="footer-content">
-    <div class="footer-brand">
-      <span class="brand-logo">🚖 GoLo</span>
-      <span class="brand-tagline">ፈጣን እና አስተማማኝ የትራንስፖርት አገልግሎት</span>
-    </div>
-
-    <div class="footer-links">
-      <a href="index.html">ተሳፋሪ ገጽ</a>
-      <span>•</span>
-      <a href="driver.html">አሽከርካሪ ገጽ</a>
-      <span>•</span>
-      <a href="tel:+251985956442">እገዛ / ጥሪ</a>
-    </div>
-
-    <div class="footer-bottom">
-      <span>© 2026 GoLo Transport. መብቱ በህግ የተጠበቀ ነው።</span>
-    </div>
-  </div>
-</footer>
 </body>
 </html>
