@@ -1,6 +1,6 @@
 {
   "name": "DRIVER",
-  "short_name": "አሽከርካሪ",
+  "short_name": "GoLo አሽከርካሪ",
   "start_url": "/driver.html",
   "scope": "/",
   "display": "standalone",
