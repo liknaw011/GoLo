@@ -249,7 +249,11 @@ async function drawRoadAndFare() {
   } catch (err) {
     console.error("OSRM error:", err);
   }
-
+    
+if (routeLine) {
+  map.removeLayer(routeLine);
+  routeLine = null;
+}
   // OSRM ካልተመለሰ በቀጥታ ርቀት fallback
   if (!distanceKm) {
     routeLine = L.polyline([pickupCoords, dropoffCoords], { color: "blue", weight: 4 }).addTo(map);
