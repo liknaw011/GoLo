@@ -215,10 +215,18 @@
         let currentRideId = null;
         let renderedRouteRideId = null;
         let gpsWatchId = null;
+        let isDbConnected = false;
 
         driverMap.locate({ setView: true, maxZoom: 15 });
         driverMap.on('locationfound', (e) => {
             updateDriverMarker(e.latlng.lat, e.latlng.lng);
+        });
+
+        db.ref('.info/connected').on('value', (snap) => {
+            isDbConnected = Boolean(snap.val());
+            if (!isDbConnected && !currentRideId) {
+                document.getElementById('driverStatus').textContent = "⚠️ የFirebase ግንኙነት በመጠባበቅ ላይ...";
+            }
         });
 
         function normalizeCoords(rawCoords) {
@@ -323,7 +331,7 @@
             clearDriverRouteAndMarkers();
             renderedRouteRideId = rideKey;
 
-            pickupMarker = L.marker(p).addTo(driverMap).bindPopup("መነሻ ቦታ").openPopup();
+            pickupMarker = L.marker(p).addTo(driverMap).bindPopup("መነሻ ቦታ");
             dropoffMarker = L.marker(d).addTo(driverMap).bindPopup("መድረሻ ቦታ");
 
             await drawDriverRoadRoute(p, d);
