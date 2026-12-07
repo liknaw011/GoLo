@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <title>GoLo - ሹፌር</title>
     <link rel="manifest" href="manifest-driver.json">
     <meta name="theme-color" content="#064e3b">
@@ -57,6 +60,7 @@
         .trip-details {
             display: flex;
             justify-content: space-between;
+            align-items: center;
             background: #f1f5f9;
             padding: 10px 12px;
             border-radius: 8px;
@@ -64,6 +68,15 @@
             font-size: 15px;
             font-weight: bold;
             color: #0f172a;
+        }
+
+        .tariff-badge {
+            font-size: 11px;
+            background: #e2e8f0;
+            color: #334155;
+            padding: 3px 7px;
+            border-radius: 6px;
+            margin-left: 6px;
         }
 
         .btn-group {
@@ -104,32 +117,10 @@
             z-index: 5;
         }
 
-        .footer-content {
-            max-width: 480px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .footer-brand {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-        }
-
-        .brand-logo {
-            font-size: 16px;
-            font-weight: 700;
-            color: #f8fafc;
-            letter-spacing: 0.3px;
-        }
-
-        .brand-tagline {
-            font-size: 12px;
-            color: #94a3b8;
-        }
+        .footer-content { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+        .footer-brand { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .brand-logo { font-size: 16px; font-weight: 700; color: #f8fafc; letter-spacing: 0.3px; }
+        .brand-tagline { font-size: 12px; color: #94a3b8; }
 
         .footer-links {
             display: flex;
@@ -140,25 +131,10 @@
             margin-top: 2px;
         }
 
-        .footer-links a {
-            color: #38bdf8;
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .footer-links a:hover {
-            text-decoration: underline;
-        }
-
-        .footer-links span {
-            color: #475569;
-        }
-
-        .footer-bottom {
-            font-size: 11px;
-            color: #64748b;
-            margin-top: 4px;
-        }
+        .footer-links a { color: #38bdf8; text-decoration: none; font-weight: 500; }
+        .footer-links a:hover { text-decoration: underline; }
+        .footer-links span { color: #475569; }
+        .footer-bottom { font-size: 11px; color: #64748b; margin-top: 4px; }
     </style>
 </head>
 <body>
@@ -175,7 +151,7 @@
 
         <div class="trip-details">
             <span>ርቀት: <span id="dDistance">0.0</span> ኪ.ሜ</span>
-            <span>ዋጋ: <span id="dPrice">0</span> ብር</span>
+            <span>ዋጋ: <span id="dPrice">0</span> ብር <span class="tariff-badge" id="dTariff">ቀን</span></span>
         </div>
 
         <div class="btn-group">
@@ -231,16 +207,19 @@
             attribution: '© OpenStreetMap'
         }).addTo(driverMap);
 
-        driverMap.locate({ setView: true, maxZoom: 15 });
-
         let pickupMarker = null;
         let dropoffMarker = null;
         let driverMarker = null;
         let routeLine = null;
         let routeOutlineLine = null;
         let currentRideId = null;
-        let currentRideData = null;
+        let renderedRouteRideId = null;
         let gpsWatchId = null;
+
+        driverMap.locate({ setView: true, maxZoom: 15 });
+        driverMap.on('locationfound', (e) => {
+            updateDriverMarker(e.latlng.lat, e.latlng.lng);
+        });
 
         function normalizeCoords(rawCoords) {
             if (!rawCoords) return null;
@@ -258,22 +237,32 @@
             return null;
         }
 
-        function clearDriverRoute() {
-            if (routeLine) {
-                driverMap.removeLayer(routeLine);
-                routeLine = null;
-            }
-            if (routeOutlineLine) {
-                driverMap.removeLayer(routeOutlineLine);
-                routeOutlineLine = null;
+        function clearDriverRouteAndMarkers() {
+            if (routeLine) { driverMap.removeLayer(routeLine); routeLine = null; }
+            if (routeOutlineLine) { driverMap.removeLayer(routeOutlineLine); routeOutlineLine = null; }
+            if (pickupMarker) { driverMap.removeLayer(pickupMarker); pickupMarker = null; }
+            if (dropoffMarker) { driverMap.removeLayer(dropoffMarker); dropoffMarker = null; }
+            renderedRouteRideId = null;
+        }
+
+        function resetTripSummary() {
+            const distEl = document.getElementById('dDistance');
+            const priceEl = document.getElementById('dPrice');
+            const tariffEl = document.getElementById('dTariff');
+            if (distEl) distEl.textContent = "0.0";
+            if (priceEl) priceEl.textContent = "0";
+            const hour = new Date().getHours();
+            if (tariffEl) {
+                tariffEl.textContent = (hour >= 20 || hour < 6) ? "የሌሊት ታሪፍ" : "የቀን ታሪፍ";
             }
         }
 
         async function drawDriverRoadRoute(pickup, dropoff) {
             if (!pickup || !dropoff) return;
-
             const url = `https://router.project-osrm.org/route/v1/driving/${pickup[1]},${pickup[0]};${dropoff[1]},${dropoff[0]}?overview=full&geometries=geojson`;
-            clearDriverRoute();
+
+            if (routeLine) { driverMap.removeLayer(routeLine); routeLine = null; }
+            if (routeOutlineLine) { driverMap.removeLayer(routeOutlineLine); routeOutlineLine = null; }
 
             try {
                 const res = await fetch(url);
@@ -284,15 +273,11 @@
                     const coords = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
 
                     routeOutlineLine = L.polyline(coords, {
-                        color: "#064e3b",
-                        weight: 8,
-                        opacity: 0.4
+                        color: "#064e3b", weight: 8, opacity: 0.4
                     }).addTo(driverMap);
 
                     routeLine = L.polyline(coords, {
-                        color: "#16a34a",
-                        weight: 5,
-                        opacity: 1
+                        color: "#16a34a", weight: 5, opacity: 1
                     }).addTo(driverMap);
 
                     driverMap.fitBounds(routeLine.getBounds(), { padding: [45, 45] });
@@ -303,9 +288,7 @@
             }
 
             routeLine = L.polyline([pickup, dropoff], {
-                color: "#16a34a",
-                weight: 4,
-                dashArray: "8, 8"
+                color: "#16a34a", weight: 4, dashArray: "8, 8"
             }).addTo(driverMap);
         }
 
@@ -322,82 +305,85 @@
 
             if (!driverMarker) {
                 driverMarker = L.circleMarker(pos, {
-                    radius: 10,
-                    color: '#ffffff',
-                    weight: 2,
-                    fillColor: '#16a34a',
-                    fillOpacity: 1
+                    radius: 10, color: '#ffffff', weight: 2,
+                    fillColor: '#16a34a', fillOpacity: 1
                 }).addTo(driverMap).bindPopup("🚖 የእርስዎ ቦታ");
             } else {
                 driverMarker.setLatLng(pos);
             }
         }
 
-        async function renderRideOnMap(ride) {
+        async function renderRideOnMap(rideKey, ride) {
+            if (renderedRouteRideId === rideKey) return;
+
             const p = normalizeCoords(ride.pickup);
             const d = normalizeCoords(ride.dropoff);
             if (!p || !d) return;
 
-            if (!pickupMarker) {
-                pickupMarker = L.marker(p).addTo(driverMap).bindPopup("መነሻ ቦታ").openPopup();
-            } else {
-                pickupMarker.setLatLng(p);
-            }
+            clearDriverRouteAndMarkers();
+            renderedRouteRideId = rideKey;
 
-            if (!dropoffMarker) {
-                dropoffMarker = L.marker(d).addTo(driverMap).bindPopup("መድረሻ ቦታ");
-            } else {
-                dropoffMarker.setLatLng(d);
-            }
+            pickupMarker = L.marker(p).addTo(driverMap).bindPopup("መነሻ ቦታ").openPopup();
+            dropoffMarker = L.marker(d).addTo(driverMap).bindPopup("መድረሻ ቦታ");
 
             await drawDriverRoadRoute(p, d);
         }
 
-        // የቅርብ ጊዜውን ጥሪ ከ Firebase መከታተል
         db.ref('rides').limitToLast(1).on('value', async (snapshot) => {
             const val = snapshot.val();
             const statusEl = document.getElementById('driverStatus');
 
             if (!val) {
                 currentRideId = null;
-                currentRideData = null;
-                document.getElementById('dDistance').innerText = "0.0";
-                document.getElementById('dPrice').innerText = "0";
+                clearDriverRouteAndMarkers();
+                resetTripSummary();
                 document.getElementById('acceptBtn').disabled = true;
                 document.getElementById('completeBtn').disabled = true;
                 document.getElementById('rejectBtn').disabled = true;
-                statusEl.innerText = "📡 አዲስ የተሳፋሪ ጥሪ በመጠባበቅ ላይ...";
+                statusEl.textContent = "📡 አዲስ የተሳፋሪ ጥሪ በመጠባበቅ ላይ...";
                 return;
             }
 
             const [rideKey, ride] = Object.entries(val)[0];
             currentRideId = rideKey;
-            currentRideData = ride;
-
-            document.getElementById('dDistance').innerText = ride.distance || "0.0";
-            document.getElementById('dPrice').innerText = ride.price || "0";
-
-            await renderRideOnMap(ride);
 
             if (ride.status === "pending") {
-                statusEl.innerText = "🔔 አዲስ የተሳፋሪ ጥሪ ደርሷል! መቀበል ወይም መሰረዝ ይችላሉ።";
+                document.getElementById('dDistance').textContent = ride.distance || "0.0";
+                document.getElementById('dPrice').textContent = ride.price || "0";
+                document.getElementById('dTariff').textContent = ride.isNightFare ? "የሌሊት ታሪፍ" : "የቀን ታሪፍ";
+                await renderRideOnMap(rideKey, ride);
+
+                statusEl.textContent = "🔔 አዲስ የተሳፋሪ ጥሪ ደርሷል! መቀበል ወይም መሰረዝ ይችላሉ።";
                 document.getElementById('acceptBtn').disabled = false;
                 document.getElementById('rejectBtn').disabled = false;
                 document.getElementById('completeBtn').disabled = true;
             } else if (ride.status === "accepted") {
-                statusEl.innerText = "🚗 ጥሪውን ተቀብለዋል! ቦታዎን ወደ ተሳፋሪው እየላኩ ነው...";
+                document.getElementById('dDistance').textContent = ride.distance || "0.0";
+                document.getElementById('dPrice').textContent = ride.price || "0";
+                document.getElementById('dTariff').textContent = ride.isNightFare ? "የሌሊት ታሪፍ" : "የቀን ታሪፍ";
+                await renderRideOnMap(rideKey, ride);
+
+                statusEl.textContent = "🚗 ጥሪውን ተቀብለዋል! ቦታዎን ወደ ተሳፋሪው እየላኩ ነው...";
                 document.getElementById('acceptBtn').disabled = true;
                 document.getElementById('rejectBtn').disabled = false;
                 document.getElementById('completeBtn').disabled = false;
+
+                if (!gpsWatchId) {
+                    startLiveLocationSharing(rideKey);
+                }
             } else if (ride.status === "completed") {
                 stopGpsTracking();
-                statusEl.innerText = "✅ ጉዞው ተጠናቋል! አዲስ ጥሪ ይጠብቁ።";
+                clearDriverRouteAndMarkers();
+                resetTripSummary();
+                statusEl.textContent = "✅ ጉዞው ተጠናቋል! አዲስ ጥሪ ይጠብቁ።";
                 document.getElementById('acceptBtn').disabled = true;
                 document.getElementById('completeBtn').disabled = true;
                 document.getElementById('rejectBtn').disabled = true;
             } else if (ride.status === "rejected") {
                 stopGpsTracking();
-                statusEl.innerText = "❌ ጥሪው ተሰርዟል።";
+                clearDriverRouteAndMarkers();
+                resetTripSummary();
+                statusEl.textContent = "❌ ጥሪው ተሰርዟል።";
                 document.getElementById('acceptBtn').disabled = true;
                 document.getElementById('completeBtn').disabled = true;
                 document.getElementById('rejectBtn').disabled = true;
@@ -442,6 +428,8 @@
         function completeRide() {
             if (!currentRideId) return;
             stopGpsTracking();
+            clearDriverRouteAndMarkers();
+            resetTripSummary();
             db.ref(`rides/${currentRideId}`).update({
                 status: "completed",
                 completedAt: Date.now()
@@ -451,11 +439,15 @@
         function rejectRide() {
             if (!currentRideId) return;
             stopGpsTracking();
+            clearDriverRouteAndMarkers();
+            resetTripSummary();
             db.ref(`rides/${currentRideId}`).update({
                 status: "rejected",
                 rejectedAt: Date.now()
             });
         }
+
+        resetTripSummary();
     </script>
 </body>
 </html>
